@@ -1,0 +1,12 @@
+{
+  "name": "climatecode",
+  "description": "ClimateCode: animated scenes for the Claude Code desktop app. Unofficial.",
+  "owner": { "name": "leapintotheVoid" },
+  "plugins": [
+    {
+      "name": "climatecode",
+      "source": "./",
+      "description": "Animated scenes behind your chat that react while Claude works."
+    }
+  ]
+}

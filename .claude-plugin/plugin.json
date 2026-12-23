@@ -1,0 +1,9 @@
+{
+  "name": "climatecode",
+  "displayName": "ClimateCode",
+  "version": "0.1.0",
+  "description": "Animated weather and sky scenes behind your chat in the Claude Code desktop app. They get busier while Claude works. Unofficial, not made by Anthropic.",
+  "author": { "name": "leapintotheVoid" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
