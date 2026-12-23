@@ -112,6 +112,50 @@ describe('/scene', () => {
   })
 })
 
+describe('every scene', () => {
+  for (const [name, title] of [
+    ['snow', 'Snow'],
+    ['rain', 'Rain'],
+    ['space', 'Space'],
+    ['ocean', 'Ocean'],
+    ['aurora', 'Northern lights'],
+  ] as const) {
+    test(`${name} sets its look and draws its own animation`, async ($, on) => {
+      const { seen } = engine(on)
+      await $.session.start(START)
+      expect((await $.command.run(run(`${name} sound on`))).text).toContain(`${title}, light, sound on`)
+      expect(seen.themes[0]?.backdrop?.scene).toBe(name)
+      expect(seen.themes[0]?.sound).toBeDefined()
+
+      const ui = await $.ui.mount({ ...BACKDROP, props: { ...BACKDROP.props, scene: name } })
+      const shader = (await ui.find({ type: 'Shader' })) as unknown as { props: { module: string } }
+      expect(shader.props.module).toContain(`${name}.ts`)
+      expect(await ui.find({ type: 'Svg' })).toBeDefined()
+      await ui.unmount()
+    })
+  }
+
+  test('northern lights is another name for aurora', async ($, on) => {
+    engine(on)
+    await $.session.start(START)
+    for (const args of ['northern lights', 'Northern-Lights heavy', 'northernlight']) {
+      expect((await $.command.run(run(args))).text).toContain('Northern lights')
+    }
+  })
+})
+
+test("another mod's backdrop is left alone", async ($, on) => {
+  engine(on)
+  on('ui.render', (_$, e) => {
+    const { Text } = _$.ui.resolve(e)
+
+    return <Text>engine</Text>
+  })
+  const ui = await $.ui.mount({ ...BACKDROP, props: { ...BACKDROP.props, plugin: 'other' } })
+  expect(await ui.find({ type: 'Shader' })).toBe(undefined)
+  await ui.unmount()
+})
+
 describe('saved choices', () => {
   test('come back in the next session', async ($, on) => {
     const { seen } = engine(on, { look: { scene: 'snow', level: 'blizzard', sound: true } })

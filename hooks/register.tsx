@@ -2,10 +2,14 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeSetArgs, Timer } from 'claude-code'
 
 import type { Level, Look, Mood, SceneName } from '../types'
+import { aurora } from './scenes/aurora'
+import { ocean } from './scenes/ocean'
+import { rain } from './scenes/rain'
 import type { Scene } from './scenes/scene'
 import { snow } from './scenes/snow'
+import { space } from './scenes/space'
 
-const SCENES: Record<SceneName, Scene> = { snow }
+const SCENES: Record<SceneName, Scene> = { snow, rain, space, ocean, aurora }
 const NAMES = Object.keys(SCENES) as SceneName[]
 const LEVELS: Record<Level, number> = { light: 0, heavy: 0.5, blizzard: 1 }
 
@@ -81,14 +85,19 @@ export const register: Register = on => {
 
     if (saved === undefined && (await $.store.get('greeted')) !== true) {
       await $.store.set('greeted', true)
-      $.ui.toast('ClimateCode is ready. Type /scene snow to start.')
+      $.ui.toast('ClimateCode is ready. Type /scene snow, or try rain, space, ocean or aurora.')
     }
 
     return next(e)
   })
 
   on('command.run', { command: 'scene' }, async ($, e) => {
-    const words = e.args.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    const words = e.args
+      .trim()
+      .toLowerCase()
+      .replace(/\bnorthern[\s-]*lights?\b/g, 'aurora')
+      .split(/\s+/)
+      .filter(Boolean)
     const now = await read($, look)
     const wanted: Look = { ...now }
 
@@ -197,6 +206,17 @@ export const register: Register = on => {
     const still = <Svg source={svg} alt={alt} isInteractive />
 
     // The engine reads each shader's path off the source, so each is spelled out.
-    return <Shader module="./shaders/snow.ts" values={values}>{still}</Shader>
+    switch (scene) {
+      case 'snow':
+        return <Shader module="./shaders/snow.ts" values={values}>{still}</Shader>
+      case 'rain':
+        return <Shader module="./shaders/rain.ts" values={values}>{still}</Shader>
+      case 'space':
+        return <Shader module="./shaders/space.ts" values={values}>{still}</Shader>
+      case 'ocean':
+        return <Shader module="./shaders/ocean.ts" values={values}>{still}</Shader>
+      case 'aurora':
+        return <Shader module="./shaders/aurora.ts" values={values}>{still}</Shader>
+    }
   })
 }

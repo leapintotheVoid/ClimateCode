@@ -1,4 +1,4 @@
-export type SceneName = 'snow'
+export type SceneName = 'snow' | 'rain' | 'space' | 'ocean' | 'aurora'
 
 export type Level = 'light' | 'heavy' | 'blizzard'
 
