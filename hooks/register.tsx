@@ -150,9 +150,9 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // Only watches: the call goes on as it came, and never waits for the scene.
-  on('tool.call', ($, e, next) => {
-    if (e.agentId === undefined) {
+  // Heard after each tool call, so the mod has no say in whether or how it runs.
+  on('classic.PostToolUse', ($, e, next) => {
+    if (e.agent_id === undefined) {
       update($, mood, was =>
         was.phase === 'working' ? { ...was, energy: Math.min(1, was.energy + 0.08) } : was,
       ).catch(() => {})

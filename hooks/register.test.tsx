@@ -5,18 +5,14 @@ type Theme = { backdrop?: { scene?: string }; colors?: unknown; sound?: unknown 
 
 /** Stands for the engine beneath the mod, and records what reaches it. */
 const engine = (on: On, saved: Record<string, unknown> = {}) => {
-  const seen = { themes: [] as Theme[], clears: 0, toasts: 0, tools: [] as unknown[] }
+  const seen = { themes: [] as Theme[], clears: 0, toasts: 0 }
   mock.store(on, saved)
   const clock = mock.clock(on)
   on('command.register', () => ({ value: { command: 'scene' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
-  on('tool.call', (_, e) => {
-    seen.tools.push(e)
-
-    return { result: {} }
-  })
+  on('classic.PostToolUse', () => ({}))
   on('theme.set', (_, e) => {
     seen.themes.push(e as Theme)
 
@@ -135,7 +131,7 @@ describe('saved choices', () => {
 })
 
 test('the scene follows the work', async ($, on) => {
-  const { seen, clock } = engine(on)
+  const { clock } = engine(on)
   await $.session.start(START)
   await $.command.run(run('snow blizzard'))
   const ui = await $.ui.mount(BACKDROP)
@@ -148,15 +144,17 @@ test('the scene follows the work', async ($, on) => {
 
   await $.turn.start({ text: 'hi', turnId: 't1' })
   expect((await values()).busy).toBe(0.35)
-  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  const used = { tool_name: 'Bash', tool_input: {}, tool_response: {}, tool_use_id: 'u1' }
+  await $.classic.PostToolUse(used)
   await clock.settle()
   expect((await values()).busy).toBeGreaterThan(0.4)
-  expect(seen.tools.length).toBe(1)
 
   // A subagent's turns and calls don't count.
   const before = await values()
   await $.turn.start({ text: 'sub', turnId: 's1', agentId: 'a1' })
+  await $.classic.PostToolUse({ ...used, agent_id: 'a1' })
   await $.turn.complete({ ...end('error', 's1'), agentId: 'a1' })
+  await clock.settle()
   expect(await values()).toEqual(before)
 
   await $.turn.complete(end('answer'))
