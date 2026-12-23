@@ -11,7 +11,7 @@ Animated scenes behind your chat in the Claude Code desktop app. Pick one, and i
 | `/scene snow` | Snow over dark pine hills under a pale moon |
 | `/scene rain` | A rainy city at night, with lit windows and a wet street |
 | `/scene space` | Drifting stars, violet gas clouds and a ringed planet |
-| `/scene ocean` | Waves rolling in at sunset |
+| `/scene ocean` | Great curling waves in the style of old Japanese woodblock prints |
 | `/scene aurora` | Northern lights over mountains and a still lake (`/scene northern lights` works too) |
 
 Every scene comes with matching dark colors for the app.
